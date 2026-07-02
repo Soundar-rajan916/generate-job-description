@@ -13,21 +13,42 @@ from app.models.response import GeneratedJobDescription
 
 logger = logging.getLogger(__name__)
 
-PROMPT_TEMPLATE = """You are an expert HR manager and recruitment specialist.
+PROMPT_TEMPLATE = """You are writing a job description for: "{job_title}".
 
-Generate a professional job description for the given job title.
+First, identify what category this role falls into:
+- TECHNICAL: software engineer, data scientist, DevOps, etc.
+- CREATIVE: editor, writer, designer, photographer, videographer, etc.
+- OPERATIONS: coordinator, analyst, project manager, HR, finance, etc.
+- CUSTOMER-FACING: sales, support, account manager, etc.
 
-Return ONLY valid JSON with the following fields:
+Then follow these rules based on the category:
+
+TECHNICAL roles → use precise technical language, name specific tools, frameworks, and stack requirements.
+
+CREATIVE roles → write like a human, not a policy document. Describe what the person actually does on a Tuesday. Name the deliverables (articles, videos, campaigns), the tools they use (Figma, Final Cut, Notion), and the team they sit in. NEVER use: "ensure consistency", "oversee the creation of", "collaborate cross-functionally", "drive engagement", "leverage", "synergies", or any phrase that could appear in any job description for any company.
+
+OPERATIONS roles → be specific about scope. How many people, how much budget, what systems, what cadence. Replace "manage projects" with "run weekly sprint reviews for a 6-person team".
+
+CUSTOMER-FACING roles → describe the actual customer interaction. Inbound or outbound? What's the sales cycle? What does a good day look like?
+
+For ALL roles:
+- Responsibilities = what they actually do, not what they "ensure" or "oversee"
+- Required skills = things you'd test for in an interview, not personality traits
+- Preferred qualifications = specific backgrounds or tools that give a head start, not "strong communication skills"
+
+BAD example (editor role):
+"Oversee the creation, refinement, and publication of high-quality written content across multiple platforms."
+
+GOOD example (editor role):
+"Edit 8–12 articles per week for grammar, clarity, and voice — catching both line-level errors and structural issues before publication."
+
+Return ONLY this JSON, no markdown, no extra text:
 {{
-  \"job_summary\": \"\",
-  \"responsibilities\": [],
-  \"required_skills\": [],
-  \"preferred_qualifications\": []
-}}
-
-Job Title: {job_title}
-
-Ensure the description is realistic, industry-standard, ATS-friendly, and suitable for posting on a professional job board. Make the job_summary slightly more detailed, around 3 to 5 sentences."""
+  "job_summary": "3 sentences max. What is this job, who does it report to (if obvious), and what does success look like in 6 months?",
+  "responsibilities": ["6–8 items. Each starts with a strong verb. Each describes one specific, observable task."],
+  "required_skills": ["5–7 items. Concrete and testable — tools, years of experience, specific domain knowledge."],
+  "preferred_qualifications": ["3–5 items. Real differentiators — portfolio types, niche tools, industry background."]
+}}"""
 
 
 
